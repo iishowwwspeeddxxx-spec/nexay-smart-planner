@@ -277,6 +277,8 @@ export function sampleState() {
     sessions: demo.sessions,
     focusLogs: demo.focusLogs,
     planBlocks: [],
+    quizzes: [],
+    customQuestions: [],
   }
 
   draft.planBlocks = buildPlan(draft, today).blocks.map((block, index) => ({
@@ -375,6 +377,37 @@ function normalizeState(raw) {
         startTime: item.startTime,
         endTime: item.endTime,
         minutes: clampNumber(item.minutes, 5, 480, 30),
+      })),
+    quizzes: (Array.isArray(raw.quizzes) ? raw.quizzes : [])
+      .filter((item) => item && typeof item.chapter === 'string')
+      .map((item) => {
+        const total = Math.max(1, Math.round(clampNumber(item.total, 1, 100, 1)))
+        return {
+          id: String(item.id || createId('quiz')),
+          subjectId: item.subjectId ? String(item.subjectId) : null,
+          subjectName: String(item.subjectName || '').slice(0, 60),
+          chapter: String(item.chapter).slice(0, 80),
+          total,
+          correct: Math.round(clampNumber(item.correct, 0, total, 0)),
+          date: isRealDate(item.date) ? item.date : todayStr(),
+        }
+      }),
+    customQuestions: (Array.isArray(raw.customQuestions) ? raw.customQuestions : [])
+      .filter(
+        (item) =>
+          item &&
+          typeof item.question === 'string' &&
+          Array.isArray(item.options) &&
+          item.options.length === 4,
+      )
+      .map((item) => ({
+        id: String(item.id || createId('q')),
+        subjectName: String(item.subjectName || '').slice(0, 60),
+        chapter: String(item.chapter || '').slice(0, 80),
+        question: String(item.question).slice(0, 240),
+        options: item.options.map((option) => String(option || '').slice(0, 160)),
+        answer: Math.round(clampNumber(item.answer, 0, 3, 0)),
+        explanation: String(item.explanation || '').slice(0, 240),
       })),
   }
 
@@ -694,6 +727,8 @@ export function resetAll() {
     sessions: [],
     focusLogs: [],
     planBlocks: [],
+    quizzes: [],
+    customQuestions: [],
   })
 }
 
@@ -840,6 +875,7 @@ export function streakInfo(source) {
   const dates = new Set()
   for (const log of source.focusLogs) dates.add(log.date)
   for (const task of source.tasks) if (task.completed && task.completedDate) dates.add(task.completedDate)
+  for (const quiz of source.quizzes || []) dates.add(quiz.date)
 
   const today = todayStr()
   let cursor = dates.has(today) ? today : addDays(today, -1)
@@ -1028,6 +1064,124 @@ export function freeMinutesLeft(source, now = new Date()) {
   const usedToday = minutesOnDate(source, date)
   const budgetLeft = Math.max(0, Math.round(Number(source.settings.dailyLimitHours) * 60) - usedToday)
   return Math.max(0, Math.min(free, budgetLeft))
+}
+
+/* ----------------------------------- quiz ---------------------------------- */
+
+/** Save one finished quiz. It also counts as study for today's streak. */
+export function saveQuizResult(input) {
+  const total = Math.max(1, Math.round(Number(input.total) || 1))
+  const correct = Math.min(total, Math.max(0, Math.round(Number(input.correct) || 0)))
+  const entry = {
+    id: createId('quiz'),
+    subjectId: input.subjectId || null,
+    subjectName: (input.subjectName || '').trim().slice(0, 60),
+    chapter: (input.chapter || '').trim().slice(0, 80),
+    total,
+    correct,
+    date: todayStr(),
+  }
+  commit({ ...state, quizzes: [...(state.quizzes || []), entry] })
+  return entry
+}
+
+/** Add a student's own question to the practice bank. */
+export function addCustomQuestion(input) {
+  const entry = {
+    id: createId('q'),
+    subjectName: input.subjectName.trim().slice(0, 60),
+    chapter: input.chapter.trim().slice(0, 80),
+    question: input.question.trim().slice(0, 240),
+    options: input.options.map((option) => option.trim().slice(0, 160)),
+    answer: Math.round(Number(input.answer) || 0),
+    explanation: (input.explanation || '').trim().slice(0, 240),
+  }
+  commit({ ...state, customQuestions: [...(state.customQuestions || []), entry] })
+  return entry
+}
+
+/** Add one revision task per weak chapter, due tomorrow, so it shows in Deadlines
+    and in the planner. */
+export function scheduleRevision(input) {
+  const dueDate = addDays(todayStr(), 1)
+  const tasks = input.map((item) => ({
+    id: createId('task'),
+    title: `${item.chapter} revision`.slice(0, 120),
+    subjectId: item.subjectId || null,
+    type: 'assignment',
+    dueDate,
+    priority: 'high',
+    estimatedMinutes: 45,
+    completed: false,
+    completedDate: null,
+  }))
+  commit({ ...state, tasks: [...state.tasks, ...tasks] })
+  return tasks
+}
+
+const statusFor = (percent) => {
+  if (percent >= 80) return 'Mastered'
+  if (percent >= 50) return 'Good Progress'
+  return 'Needs Revision'
+}
+
+/** Overall quiz accuracy, subject history and chapter history. */
+export function quizStats(source) {
+  const quizzes = (source.quizzes || []).slice()
+  const totals = { attempts: quizzes.length, questions: 0, correct: 0 }
+  const bySubject = new Map()
+  const byChapter = new Map()
+
+  for (const quiz of quizzes) {
+    totals.questions += quiz.total
+    totals.correct += quiz.correct
+
+    const subjectKey = quiz.subjectName.toLowerCase()
+    const subject = bySubject.get(subjectKey) || {
+      subjectName: quiz.subjectName,
+      subjectId: quiz.subjectId,
+      attempts: 0,
+      questions: 0,
+      correct: 0,
+    }
+    subject.attempts += 1
+    subject.questions += quiz.total
+    subject.correct += quiz.correct
+    subject.subjectId = quiz.subjectId || subject.subjectId
+    bySubject.set(subjectKey, subject)
+
+    const chapterKey = `${subjectKey}::${quiz.chapter.toLowerCase()}`
+    const chapter = byChapter.get(chapterKey) || {
+      chapter: quiz.chapter,
+      subjectName: quiz.subjectName,
+      subjectId: quiz.subjectId,
+      attempts: 0,
+      questions: 0,
+      correct: 0,
+    }
+    chapter.attempts += 1
+    chapter.questions += quiz.total
+    chapter.correct += quiz.correct
+    chapter.subjectId = quiz.subjectId || chapter.subjectId
+    byChapter.set(chapterKey, chapter)
+  }
+
+  const withPercent = (item) => {
+    const percent = item.questions > 0 ? Math.round((item.correct / item.questions) * 100) : 0
+    return { ...item, percent, status: statusFor(percent) }
+  }
+
+  const accuracy = totals.questions > 0 ? Math.round((totals.correct / totals.questions) * 100) : 0
+  const chapters = [...byChapter.values()].map(withPercent).sort((a, b) => a.percent - b.percent)
+
+  return {
+    ...totals,
+    accuracy,
+    status: statusFor(accuracy),
+    subjects: [...bySubject.values()].map(withPercent).sort((a, b) => a.percent - b.percent),
+    chapters,
+    weakChapters: chapters.filter((item) => item.percent < 70),
+  }
 }
 
 export function planFor(source, date) {

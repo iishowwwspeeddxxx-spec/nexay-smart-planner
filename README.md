@@ -40,9 +40,30 @@ has an **+ Add custom subject** choice, and Profile has a quick add field. Empty
 duplicate names are rejected with a short message. Study hours stay with a subject that keeps
 the same name when a combination changes.
 
+## Quiz practice
+
+The **Quiz** page turns revision into a short Duolingo-style round. Pick one of your active
+subjects, then pick or type a chapter name. NEXAY checks both fields and shows a short message
+when one is missing or a chapter has no questions yet.
+
+Each quiz asks up to five questions, one at a time, with a progress bar and four answer cards.
+After **Check Answer** you see if you were right, the right answer and a short explanation. The
+Overall Performance card shows your score, the exact accuracy, a status of Mastered, Good
+Progress or Needs Revision, and your subject-wise and chapter-wise history. One click on **Add to
+Study Planner** puts a revision task for every weak chapter into your deadlines for tomorrow.
+
+A built-in question bank covers Physics, Chemistry, Mathematics, Biology, Computer Science,
+English, Accountancy, Business Studies, Economics, History, Political Science and Geography.
+Use **+ Add Custom Question** to save your own question, four options, the right answer and an
+explanation for any subject and chapter. Custom questions stay on this device.
+
+A finished quiz counts as study for the day, so it keeps your streak alive, and your overall quiz
+accuracy appears on the dashboard.
+
 ## Three bonus features
 
-- **Study streak** — the number of days in a row with a focus session or a completed task.
+- **Study streak** — the number of days in a row with a focus session, a completed task or a
+  finished quiz.
 - **Achievement badges** — seven simple icons for milestones such as the first task, 10 focus
   sessions or a 7 day streak.
 - **Weekly recap** — hours studied, tasks completed, focus sessions and the most studied subject
@@ -126,12 +147,13 @@ client/
   src/
     main.jsx
     App.jsx               # opens straight on the dashboard
-    store.js              # localStorage data layer, sample data, stats, planner
+    store.js              # localStorage data layer, sample data, stats, planner, quiz results
+    quizBank.js           # built-in chapter question bank for every stream subject
     styles.css
     components/Shell.jsx        # sidebar, mobile nav, deadline banner
     components/Ui.jsx           # icons, fields, modal, progress, empty states
     components/SubjectPicker.jsx # subject dropdown with custom subject entry
     intro/Intro.jsx       # full-screen 3D NEXAY intro, shown first
-    pages/                # Dashboard, Planner, Timetable, Tasks, Focus, Subjects, Profile, Settings
+    pages/                # Dashboard, Planner, Timetable, Tasks, Focus, Quiz, Subjects, Profile, Settings
 .github/workflows/deploy.yml
 ```

@@ -6,6 +6,7 @@ import Planner from '../pages/Planner.jsx'
 import Timetable from '../pages/Timetable.jsx'
 import Tasks from '../pages/Tasks.jsx'
 import Focus from '../pages/Focus.jsx'
+import QuizPage from '../pages/Quiz.jsx'
 import Subjects from '../pages/Subjects.jsx'
 import Profile from '../pages/Profile.jsx'
 import Settings from '../pages/Settings.jsx'
@@ -16,6 +17,7 @@ const NAV = [
   { id: 'timetable', label: 'Timetable', title: 'Timetable', icon: 'calendar', Page: Timetable },
   { id: 'tasks', label: 'Deadlines', title: 'Deadlines', icon: 'checklist', Page: Tasks },
   { id: 'focus', label: 'Focus', title: 'Focus timer', icon: 'timer', Page: Focus },
+  { id: 'quiz', label: 'Quiz', title: 'Quiz practice', icon: 'quiz', Page: QuizPage },
   { id: 'subjects', label: 'Subjects', title: 'Subjects', icon: 'book', Page: Subjects },
   { id: 'profile', label: 'Profile', title: 'Student profile', icon: 'user', Page: Profile },
   { id: 'settings', label: 'Settings', title: 'Settings', icon: 'reset', Page: Settings },

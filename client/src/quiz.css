@@ -1,0 +1,130 @@
+/* ---------- Quiz ---------- */
+.grid.five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.quiz-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quiz-question {
+  font-size: 1.4rem;
+  margin: 22px 0 18px;
+  overflow-wrap: anywhere;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--sage-soft);
+  color: var(--charcoal);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  min-height: 54px;
+}
+
+.quiz-option:hover:not(:disabled) {
+  background: var(--sage-deep);
+}
+
+.quiz-option.chosen {
+  background: var(--forest);
+  color: var(--offwhite);
+}
+
+.quiz-option.right {
+  background: var(--sage-deep);
+  color: var(--charcoal);
+}
+
+.quiz-option.wrong {
+  background: var(--pink);
+  color: var(--offwhite);
+}
+
+.quiz-option:disabled {
+  cursor: default;
+}
+
+.quiz-option-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--sage-deep);
+  color: var(--charcoal);
+  font-weight: 700;
+  flex: none;
+}
+
+.quiz-option.chosen .quiz-option-letter {
+  background: var(--offwhite);
+  color: var(--forest);
+}
+
+.quiz-option.right .quiz-option-letter {
+  background: var(--forest);
+  color: var(--offwhite);
+}
+
+.quiz-option.wrong .quiz-option-letter {
+  background: var(--offwhite);
+  color: var(--pink);
+}
+
+.quiz-feedback {
+  margin-top: 18px;
+  background: var(--sage-soft);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.quiz-feedback.right strong {
+  color: #1e5b3f;
+}
+
+.quiz-feedback.wrong strong {
+  color: #a3103c;
+}
+
+.quiz-feedback p {
+  margin: 6px 0 0;
+}
+
+@media (max-width: 960px) {
+  .grid.five {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-nav {
+    grid-auto-columns: 1fr;
+  }
+
+  .mobile-nav button {
+    font-size: 0.56rem;
+    padding: 6px 1px;
+    white-space: nowrap;
+  }
+
+  .quiz-question {
+    font-size: 1.2rem;
+  }
+}

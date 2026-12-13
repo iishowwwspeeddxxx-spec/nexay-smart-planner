@@ -6,6 +6,7 @@ import {
   formatDate,
   freeMinutesLeft,
   planFor,
+  quizStats,
   useStore,
 } from '../store.js'
 import { Empty, Icon, Progress, countdownText, useNow } from '../components/Ui.jsx'
@@ -21,6 +22,7 @@ export default function Dashboard({ onNavigate }) {
   const state = useStore()
   const now = useNow()
   const stats = useMemo(() => computeStats(state), [state])
+  const quiz = useMemo(() => quizStats(state), [state])
   const left = freeMinutesLeft(state, new Date(now))
   const todayPlan = planFor(state, stats.today)
 
@@ -36,7 +38,7 @@ export default function Dashboard({ onNavigate }) {
 
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <div className="grid four">
+      <div className="grid five">
         <div className="card forest">
           <div className="row" style={{ gap: 8 }}>
             <Icon name="flame" size={18} />
@@ -63,6 +65,15 @@ export default function Dashboard({ onNavigate }) {
           <span className="small">Free time left today</span>
           <div className="metric">{leftLabel(left)}</div>
           <p className="small muted">Inside your daily limit of {state.settings.dailyLimitHours} h</p>
+        </div>
+        <div className="card">
+          <span className="small">Quiz accuracy</span>
+          <div className="metric">{quiz.attempts > 0 ? `${quiz.accuracy}%` : '—'}</div>
+          <p className="small muted">
+            {quiz.attempts > 0
+              ? `${quiz.attempts} ${quiz.attempts === 1 ? 'quiz' : 'quizzes'} done`
+              : 'Take a quiz to start'}
+          </p>
         </div>
       </div>
 
