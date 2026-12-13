@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
-import { bankChapters, bankQuestions } from '../quizBank.js'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { bankQuestions } from '../quizBank.js'
+import { chaptersFor } from '../quizSyllabus.js'
 import {
   addCustomQuestion,
   quizStats,
@@ -168,7 +169,31 @@ export default function Quiz() {
 
   const stats = useMemo(() => quizStats(state), [state])
   const subject = subjects.find((item) => item.id === subjectId) || null
-  const chapters = subject ? bankChapters(subject.name) : []
+  const grade = state.profile.grade
+  const builtInChapters = subject ? chaptersFor(grade, subject.name) : []
+  const customChapters = subject
+    ? [
+        ...new Set(
+          (state.customQuestions || [])
+            .filter((item) => item.subjectName.toLowerCase() === subject.name.toLowerCase())
+            .map((item) => item.chapter),
+        ),
+      ].filter((name) => !builtInChapters.some((item) => item.toLowerCase() === name.toLowerCase()))
+    : []
+  const chapters = [...builtInChapters, ...customChapters]
+
+  // A new class or subject always starts at the first chapter of that pair.
+  useEffect(() => {
+    const picked = subjects.find((item) => item.id === subjectId)
+    if (!picked) {
+      setChapter('')
+      return
+    }
+    const list = chaptersFor(state.profile.grade, picked.name)
+    setChapter(list[0] || '')
+    // Only a class or subject change should move the chapter pick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subjectId, state.profile.grade])
 
   function startQuiz(event) {
     event.preventDefault()
@@ -186,7 +211,7 @@ export default function Quiz() {
           item.chapter.toLowerCase() === chapter.trim().toLowerCase(),
       )
       .map((item) => ({ ...item, source: 'custom' }))
-    const bank = bankQuestions(subject.name, chapter.trim())
+    const bank = bankQuestions(chapter.trim())
     const questions = shuffled([...bank, ...custom]).slice(0, QUESTIONS_PER_QUIZ)
 
     if (questions.length === 0) {
@@ -483,23 +508,42 @@ export default function Quiz() {
               <Field
                 label="Chapter"
                 error={errors.chapter}
-                hint={chapters.length > 0 ? 'Pick a chapter or type your own' : 'Type any chapter name'}
+                hint={
+                  chapters.length > 0
+                    ? `${grade} · ${subject.name} chapters`
+                    : 'Type any chapter name'
+                }
               >
-                <input
-                  list="quiz-chapters"
-                  value={chapter}
-                  onChange={(event) => {
-                    setChapter(event.target.value)
-                    setErrors((current) => ({ ...current, chapter: '' }))
-                  }}
-                  maxLength={80}
-                  placeholder={subject ? 'e.g. Laws of Motion' : 'Pick a subject first'}
-                />
-                <datalist id="quiz-chapters">
-                  {chapters.map((name) => (
-                    <option key={name} value={name} />
-                  ))}
-                </datalist>
+                {chapters.length > 0 ? (
+                  <select
+                    value={chapter}
+                    onChange={(event) => {
+                      setChapter(event.target.value)
+                      setErrors((current) => ({ ...current, chapter: '' }))
+                    }}
+                    disabled={!subject}
+                  >
+                    {chapter && !chapters.includes(chapter) ? (
+                      <option value={chapter}>{chapter}</option>
+                    ) : null}
+                    {chapters.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    value={chapter}
+                    onChange={(event) => {
+                      setChapter(event.target.value)
+                      setErrors((current) => ({ ...current, chapter: '' }))
+                    }}
+                    maxLength={80}
+                    placeholder={subject ? 'e.g. Laws of Motion' : 'Pick a subject first'}
+                    disabled={!subject}
+                  />
+                )}
               </Field>
             </div>
             <div className="row" style={{ marginTop: 16 }}>
