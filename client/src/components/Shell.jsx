@@ -12,6 +12,7 @@ import Profile from '../pages/Profile.jsx'
 import Settings from '../pages/Settings.jsx'
 
 const NAV = [
+  { id: 'profile', label: 'Profile', title: 'Student profile', icon: 'user', Page: Profile },
   { id: 'dashboard', label: 'Dashboard', title: 'Dashboard', icon: 'grid', Page: Dashboard },
   { id: 'planner', label: 'Planner', title: 'Daily study plan', icon: 'planner', Page: Planner },
   { id: 'timetable', label: 'Timetable', title: 'Timetable', icon: 'calendar', Page: Timetable },
@@ -19,7 +20,6 @@ const NAV = [
   { id: 'focus', label: 'Focus', title: 'Focus timer', icon: 'timer', Page: Focus },
   { id: 'quiz', label: 'Quiz', title: 'Quiz practice', icon: 'quiz', Page: QuizPage },
   { id: 'subjects', label: 'Subjects', title: 'Subjects', icon: 'book', Page: Subjects },
-  { id: 'profile', label: 'Profile', title: 'Student profile', icon: 'user', Page: Profile },
   { id: 'settings', label: 'Settings', title: 'Settings', icon: 'reset', Page: Settings },
 ]
 

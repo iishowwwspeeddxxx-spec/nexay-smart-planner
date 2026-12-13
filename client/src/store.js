@@ -295,27 +295,25 @@ export function sampleState() {
 
 /* --------------------------- storage and state ---------------------------- */
 
-function isValidState(value) {
-  if (!value || typeof value !== 'object') return false
-  if (value.version !== DATA_VERSION) return false
-  if (!Array.isArray(value.subjects) || !Array.isArray(value.tasks)) return false
-  if (!Array.isArray(value.sessions) || !Array.isArray(value.focusLogs)) return false
-  if (!Array.isArray(value.planBlocks) || !value.settings || typeof value.settings !== 'object') return false
-  return true
-}
+const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+const asArray = (value) => (Array.isArray(value) ? value : [])
 
+/** Clean saved state field by field. Old data keeps its values, and a missing
+    field falls back to its default only for that field. */
 function normalizeState(raw) {
+  const stored = isObject(raw) ? raw : {}
+  const storedSettings = isObject(stored.settings) ? stored.settings : {}
   const settings = {
-    dailyLimitHours: clampNumber(raw.settings.dailyLimitHours, 0.5, 12, DEFAULT_SETTINGS.dailyLimitHours),
-    studyStart: isTime(raw.settings.studyStart) ? raw.settings.studyStart : DEFAULT_SETTINGS.studyStart,
-    studyEnd: isTime(raw.settings.studyEnd) ? raw.settings.studyEnd : DEFAULT_SETTINGS.studyEnd,
+    dailyLimitHours: clampNumber(storedSettings.dailyLimitHours, 0.5, 12, DEFAULT_SETTINGS.dailyLimitHours),
+    studyStart: isTime(storedSettings.studyStart) ? storedSettings.studyStart : DEFAULT_SETTINGS.studyStart,
+    studyEnd: isTime(storedSettings.studyEnd) ? storedSettings.studyEnd : DEFAULT_SETTINGS.studyEnd,
   }
   if (toMinutes(settings.studyEnd) <= toMinutes(settings.studyStart)) {
     settings.studyStart = DEFAULT_SETTINGS.studyStart
     settings.studyEnd = DEFAULT_SETTINGS.studyEnd
   }
 
-  const profile = raw.profile && typeof raw.profile === 'object' ? raw.profile : {}
+  const profile = isObject(stored.profile) ? stored.profile : {}
 
   const next = {
     version: DATA_VERSION,
@@ -326,7 +324,7 @@ function normalizeState(raw) {
       combination: COMBINATIONS[profile.combination] ? profile.combination : '',
       customStream: typeof profile.customStream === 'string' ? profile.customStream.slice(0, 60) : '',
     },
-    subjects: raw.subjects
+    subjects: asArray(stored.subjects)
       .filter((item) => item && typeof item.name === 'string')
       .map((item) => ({
         id: String(item.id || createId('sub')),
@@ -334,7 +332,7 @@ function normalizeState(raw) {
         color: /^#[0-9A-Fa-f]{6}$/.test(item.color) ? item.color : SUBJECT_COLORS[0],
         targetHours: clampNumber(item.targetHours, 0, 1000, 10),
       })),
-    tasks: raw.tasks
+    tasks: asArray(stored.tasks)
       .filter((item) => item && typeof item.title === 'string')
       .map((item) => ({
         id: String(item.id || createId('task')),
@@ -349,7 +347,7 @@ function normalizeState(raw) {
         demo: isDemoItem(item),
         isDefaultSeed: isSeedItem(item),
       })),
-    sessions: raw.sessions
+    sessions: asArray(stored.sessions)
       .filter((item) => item && typeof item.title === 'string')
       .map((item) => ({
         id: String(item.id || createId('ses')),
@@ -362,7 +360,7 @@ function normalizeState(raw) {
         demo: isDemoItem(item),
         isDefaultSeed: isSeedItem(item),
       })),
-    focusLogs: raw.focusLogs
+    focusLogs: asArray(stored.focusLogs)
       .filter((item) => item && Number.isFinite(Number(item.minutes)))
       .map((item) => ({
         id: String(item.id || createId('log')),
@@ -371,7 +369,7 @@ function normalizeState(raw) {
         date: isRealDate(item.date) ? item.date : todayStr(),
         demo: isDemoItem(item),
       })),
-    planBlocks: raw.planBlocks
+    planBlocks: asArray(stored.planBlocks)
       .filter((item) => item && isTime(item.startTime) && isTime(item.endTime))
       .map((item) => ({
         id: String(item.id || createId('plan')),
@@ -383,7 +381,7 @@ function normalizeState(raw) {
         endTime: item.endTime,
         minutes: clampNumber(item.minutes, 5, 480, 30),
       })),
-    quizzes: (Array.isArray(raw.quizzes) ? raw.quizzes : [])
+    quizzes: asArray(stored.quizzes)
       .filter((item) => item && typeof item.chapter === 'string')
       .map((item) => {
         const total = Math.max(1, Math.round(clampNumber(item.total, 1, 100, 1)))
@@ -397,7 +395,7 @@ function normalizeState(raw) {
           date: isRealDate(item.date) ? item.date : todayStr(),
         }
       }),
-    customQuestions: (Array.isArray(raw.customQuestions) ? raw.customQuestions : [])
+    customQuestions: asArray(stored.customQuestions)
       .filter(
         (item) =>
           item &&
@@ -472,9 +470,7 @@ function readStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
-    const parsed = JSON.parse(raw)
-    if (!isValidState(parsed)) return null
-    return normalizeState(parsed)
+    return normalizeState(JSON.parse(raw))
   } catch {
     return null
   }
@@ -488,15 +484,26 @@ function writeStorage(next) {
   }
 }
 
+/* Load saved data first. The default sample is used only when this browser
+   has no saved data yet, so a reload never replaces the student's own data. */
 let state = (() => {
-  const stored = readStorage()
+  let hasSavedData = false
+  try {
+    hasSavedData = localStorage.getItem(STORAGE_KEY) != null
+  } catch {
+    hasSavedData = false
+  }
+
+  const stored = hasSavedData ? readStorage() : null
   if (stored) {
     // Write the cleaned state back, so removed seed deadlines leave storage too.
     writeStorage(stored)
     return stored
   }
+
   const seeded = sampleState()
-  writeStorage(seeded)
+  // Keep unreadable saved data in place instead of overwriting it.
+  if (!hasSavedData) writeStorage(seeded)
   return seeded
 })()
 
@@ -506,6 +513,11 @@ function commit(next) {
   state = next
   writeStorage(state)
   listeners.forEach((listener) => listener())
+}
+
+/** Write the current state to localStorage right now. */
+export function persistState() {
+  writeStorage(state)
 }
 
 function subscribe(listener) {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   COMBINATIONS,
   GRADE_OPTIONS,
@@ -22,6 +22,13 @@ export default function Profile({ onNavigate }) {
   const [subjectName, setSubjectName] = useState('')
   const [subjectError, setSubjectError] = useState('')
 
+  // The saved profile is the source of truth. Show it again after a reload.
+  useEffect(() => {
+    setName(profile.name)
+    setGrade(profile.grade)
+    setStream(profile.customStream)
+  }, [profile.name, profile.grade, profile.customStream])
+
   const combination = profile.combination
   const combo = COMBINATIONS[combination]
 
@@ -34,7 +41,7 @@ export default function Profile({ onNavigate }) {
     if (Object.keys(next).length > 0) return
 
     updateProfile({ name: name.trim(), grade, customStream: stream.trim() })
-    setMessage('Profile saved')
+    setMessage('Profile saved. It stays on this device after a reload.')
   }
 
   function chooseCombination(event) {
@@ -67,7 +74,7 @@ export default function Profile({ onNavigate }) {
     addSubject({ name: clean, color, targetHours: 10 })
     setSubjectName('')
     setSubjectError('')
-    setMessage(`Added ${clean}`)
+    setMessage(`Added ${clean}. It is saved on this device.`)
   }
 
   function removeSubject(subject) {
