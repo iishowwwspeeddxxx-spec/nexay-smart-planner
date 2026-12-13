@@ -8,6 +8,7 @@ import {
   planFor,
   quizStats,
   useStore,
+  visibleTasks,
 } from '../store.js'
 import { Empty, Icon, Progress, countdownText, useNow } from '../components/Ui.jsx'
 
@@ -29,9 +30,8 @@ export default function Dashboard({ onNavigate }) {
   const subjectName = (task) =>
     state.subjects.find((subject) => subject.id === task.subjectId)?.name || null
 
-  const nextTasks = state.tasks
+  const nextTasks = visibleTasks(state.tasks, state.subjects)
     .filter((task) => !task.completed)
-    .slice()
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 5)
   const unlocked = stats.badges.filter((badge) => badge.unlocked).length

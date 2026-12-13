@@ -229,6 +229,7 @@ function demoItems(key, subjects, today = todayStr()) {
       completed: false,
       completedDate: null,
       demo: true,
+      isDefaultSeed: true,
     }))
     .filter((task) => task.subjectId)
 
@@ -242,6 +243,7 @@ function demoItems(key, subjects, today = todayStr()) {
       startTime: item.start,
       endTime: item.end,
       demo: true,
+      isDefaultSeed: true,
     }))
     .filter((session) => session.subjectId)
 
@@ -252,6 +254,7 @@ function demoItems(key, subjects, today = todayStr()) {
       subjectId: byName.get(item.subject.toLowerCase())?.id || null,
       date: addDays(today, item.day),
       demo: true,
+      isDefaultSeed: true,
     }))
     .filter((log) => log.subjectId)
 
@@ -344,6 +347,7 @@ function normalizeState(raw) {
         completed: Boolean(item.completed),
         completedDate: isRealDate(item.completedDate) ? item.completedDate : null,
         demo: isDemoItem(item),
+        isDefaultSeed: isSeedItem(item),
       })),
     sessions: raw.sessions
       .filter((item) => item && typeof item.title === 'string')
@@ -356,6 +360,7 @@ function normalizeState(raw) {
         startTime: isTime(item.startTime) ? item.startTime : '09:00',
         endTime: isTime(item.endTime) ? item.endTime : '10:00',
         demo: isDemoItem(item),
+        isDefaultSeed: isSeedItem(item),
       })),
     focusLogs: raw.focusLogs
       .filter((item) => item && Number.isFinite(Number(item.minutes)))
@@ -411,18 +416,48 @@ function normalizeState(raw) {
       })),
   }
 
-  // Starter content belongs to the active stream. Drop demo items whose
-  // subject is no longer in the list, so old streams never show up.
+  // Starter content belongs to the active stream. Drop seed items that came
+  // from another stream, or whose subject is no longer in the list, so old
+  // science or commerce starters never stay behind after a stream switch.
   const activeIds = new Set(next.subjects.map((subject) => subject.id))
   const activeNames = new Set(next.subjects.map((subject) => subject.name.toLowerCase()))
-  const keepDemo = (item) => !item.demo || (item.subjectId && activeIds.has(item.subjectId))
-  next.tasks = next.tasks.filter(keepDemo)
-  next.sessions = next.sessions.filter(keepDemo)
-  next.focusLogs = next.focusLogs.filter(keepDemo)
+  const stream = next.profile.combination
+  const keepSeed = (item) => {
+    if (item.subjectId && !activeIds.has(item.subjectId)) return false
+    const origin = seedStreamOf(item)
+    if (!stream || !origin) return true
+    return origin === stream
+  }
+  const keepItem = (item) => !isSeedItem(item) || keepSeed(item)
+  next.tasks = next.tasks.filter(keepItem)
+  next.sessions = next.sessions.filter(keepItem)
+  next.focusLogs = next.focusLogs.filter(keepItem)
   next.planBlocks = next.planBlocks.filter(
     (block) => !block.subjectName || activeNames.has(block.subjectName.toLowerCase()),
   )
   return next
+}
+
+/** True for any item the app seeded for a stream, old or new storage. */
+export function isSeedItem(item) {
+  if (!item) return false
+  return item.isDefaultSeed === true || isDemoItem(item)
+}
+
+/** The stream key that seeded an item, taken from its demo id. */
+function seedStreamOf(item) {
+  const match = /^demo-(PCMB|PCMC|Commerce|Arts)-/.exec(String(item.id || ''))
+  if (match) return match[1]
+  // Old sample ids (task-1, ses-1, log-1) came from the PCMB sample.
+  if (/^(task|ses|log)-\d+$/.test(String(item.id || ''))) return 'PCMB'
+  return null
+}
+
+/** Deadlines the student can see: manual tasks, plus seed tasks for the
+    active subjects only. */
+export function visibleTasks(tasks, subjects) {
+  const activeIds = new Set(subjects.map((subject) => subject.id))
+  return tasks.filter((task) => !task.subjectId || activeIds.has(task.subjectId))
 }
 
 /** Starter items use demo ids; old sample ids are task-N, ses-N and log-N. */
@@ -455,7 +490,11 @@ function writeStorage(next) {
 
 let state = (() => {
   const stored = readStorage()
-  if (stored) return stored
+  if (stored) {
+    // Write the cleaned state back, so removed seed deadlines leave storage too.
+    writeStorage(stored)
+    return stored
+  }
   const seeded = sampleState()
   writeStorage(seeded)
   return seeded
@@ -557,6 +596,13 @@ export function addSubject(input) {
 }
 
 export function updateProfile(patch) {
+  // A stream change in the same save must clear the old stream starters too.
+  if (patch.combination && patch.combination !== state.profile.combination) {
+    applyCombination(patch.combination)
+    const { combination, ...rest } = patch
+    if (Object.keys(rest).length > 0) commit({ ...state, profile: { ...state.profile, ...rest } })
+    return
+  }
   commit({ ...state, profile: { ...state.profile, ...patch } })
 }
 
@@ -583,21 +629,21 @@ export function applyCombination(key) {
         })
 
   const activeIds = new Set(subjects.map((subject) => subject.id))
-  const withoutDemo = (items) => items.filter((item) => !item.demo)
+  const withoutSeed = (items) => items.filter((item) => !isSeedItem(item))
   const clearMissingSubject = (item) =>
     item.subjectId && !activeIds.has(item.subjectId) ? { ...item, subjectId: null } : item
 
   const demo = demoItems(key, subjects)
   const demoTaskIds = new Set(demo.tasks.map((task) => task.id))
-  const removedTaskIds = state.tasks.filter((task) => task.demo).map((task) => task.id)
+  const removedTaskIds = state.tasks.filter((task) => isSeedItem(task)).map((task) => task.id)
   const subjectNames = new Set(subjects.map((subject) => subject.name.toLowerCase()))
 
   commit({
     ...state,
     subjects,
-    tasks: [...withoutDemo(state.tasks).map(clearMissingSubject), ...demo.tasks],
-    sessions: [...withoutDemo(state.sessions).map(clearMissingSubject), ...demo.sessions],
-    focusLogs: [...withoutDemo(state.focusLogs).map(clearMissingSubject), ...demo.focusLogs],
+    tasks: [...withoutSeed(state.tasks).map(clearMissingSubject), ...demo.tasks],
+    sessions: [...withoutSeed(state.sessions).map(clearMissingSubject), ...demo.sessions],
+    focusLogs: [...withoutSeed(state.focusLogs).map(clearMissingSubject), ...demo.focusLogs],
     planBlocks: state.planBlocks.filter(
       (block) =>
         !removedTaskIds.includes(block.taskId) &&
@@ -782,7 +828,7 @@ export function buildPlan(source, date) {
   const today = todayStr()
   const subjectById = new Map(source.subjects.map((subject) => [subject.id, subject]))
 
-  const ranked = source.tasks
+  const ranked = visibleTasks(source.tasks, source.subjects)
     .filter((task) => !task.completed)
     .map((task) => {
       const daysLeft = daysBetween(today, task.dueDate)
@@ -916,11 +962,12 @@ export function computeStats(source) {
 
   const totalMinutes = source.focusLogs.reduce((sum, log) => sum + log.minutes, 0)
   const weekMinutes = minutesBetween(source, weekStart, today)
-  const completedTasks = source.tasks.filter((task) => task.completed)
+  const tasks = visibleTasks(source.tasks, source.subjects)
+  const completedTasks = tasks.filter((task) => task.completed)
   const completedThisWeek = completedTasks.filter(
     (task) => task.completedDate && task.completedDate >= weekStart && task.completedDate <= today,
   ).length
-  const overdue = source.tasks.filter((task) => !task.completed && task.dueDate < today).length
+  const overdue = tasks.filter((task) => !task.completed && task.dueDate < today).length
 
   const streak = streakInfo(source)
   const subjectMinutes = new Map()
@@ -958,9 +1005,9 @@ export function computeStats(source) {
       sessions: source.focusLogs.length,
     },
     tasks: {
-      total: source.tasks.length,
+      total: tasks.length,
       completed: completedTasks.length,
-      open: source.tasks.length - completedTasks.length,
+      open: tasks.length - completedTasks.length,
       overdue,
       completedThisWeek,
     },
@@ -995,8 +1042,9 @@ function timestampFor(dateStr, hhmm) {
 export function computeAlerts(source, now = Date.now()) {
   const today = todayStr()
   const alerts = []
+  const activeIds = new Set(source.subjects.map((subject) => subject.id))
 
-  for (const task of source.tasks) {
+  for (const task of visibleTasks(source.tasks, source.subjects)) {
     if (task.completed) continue
     const days = daysBetween(today, task.dueDate)
     const dueAt = timestampFor(task.dueDate, '23:59')
@@ -1024,7 +1072,10 @@ export function computeAlerts(source, now = Date.now()) {
   }
 
   const weekday = new Date(`${today}T00:00:00`).getDay()
-  for (const session of source.sessions.filter((item) => item.dayOfWeek === weekday)) {
+  const todaysSessions = source.sessions.filter(
+    (item) => item.dayOfWeek === weekday && (!item.subjectId || activeIds.has(item.subjectId)),
+  )
+  for (const session of todaysSessions) {
     const startAt = timestampFor(today, session.startTime)
     const endAt = timestampFor(today, session.endTime)
     if (now >= startAt && now < endAt) {

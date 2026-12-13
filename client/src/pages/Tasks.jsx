@@ -10,6 +10,7 @@ import {
   toggleTask,
   updateTask,
   useStore,
+  visibleTasks,
 } from '../store.js'
 import { Empty, Field, Icon, Modal } from '../components/Ui.jsx'
 import SubjectPicker from '../components/SubjectPicker.jsx'
@@ -119,11 +120,11 @@ export default function Tasks() {
   const subjectName = (id) => state.subjects.find((subject) => subject.id === id)?.name || null
 
   const visible = useMemo(() => {
-    const tasks = state.tasks.slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    const tasks = visibleTasks(state.tasks, state.subjects).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     if (filter === 'open') return tasks.filter((task) => !task.completed)
     if (filter === 'done') return tasks.filter((task) => task.completed)
     return tasks
-  }, [state.tasks, filter])
+  }, [state.tasks, state.subjects, filter])
 
   function save(values) {
     if (editing && editing.id) updateTask(editing.id, values)
