@@ -50,6 +50,7 @@ export default function Shell() {
   const alerts = useMemo(() => computeAlerts(state, now), [state, now])
   const visibleAlerts = alerts.filter((alert) => !dismissed.includes(alert.id)).slice(0, 4)
   const showAlerts = page === 'dashboard' || page === 'planner'
+  const showBanner = showAlerts && (alerts.length === 0 || visibleAlerts.length > 0)
 
   const active = NAV.find((item) => item.id === page) || NAV[0]
   const Page = active.Page
@@ -108,12 +109,17 @@ export default function Shell() {
           </button>
         </div>
 
-        {showAlerts && visibleAlerts.length > 0 ? (
+        {showBanner ? (
           <section className="alert-banner" aria-live="polite" aria-label="Upcoming deadlines">
             <div className="alert-banner-head">
               <h2>Coming up</h2>
               <span className="small muted">Next deadlines and sessions</span>
             </div>
+            {visibleAlerts.length === 0 ? (
+              <p className="small muted">
+                No upcoming deadlines yet — add one in Deadlines or Planner
+              </p>
+            ) : (
             <div className="alert-banner-list">
               {visibleAlerts.map((alert) => (
                 <div className="alert-banner-item" key={alert.id}>
@@ -139,6 +145,7 @@ export default function Shell() {
                 </div>
               ))}
             </div>
+            )}
           </section>
         ) : null}
 
