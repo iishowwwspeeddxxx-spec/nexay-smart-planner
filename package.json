@@ -1,0 +1,22 @@
+{
+  "name": "nexay",
+  "version": "2.0.0",
+  "private": true,
+  "description": "NEXAY - a static student smart planner that keeps all data in the browser",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config client/vite.config.js",
+    "build": "vite build --config client/vite.config.js",
+    "preview": "vite preview --config client/vite.config.js --port 4173"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  }
+}
