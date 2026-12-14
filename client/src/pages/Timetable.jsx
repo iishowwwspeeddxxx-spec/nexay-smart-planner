@@ -68,7 +68,7 @@ function SessionForm({ initial, sessions, onSubmit, onClose }) {
   return (
     <form className="stack" onSubmit={submit} noValidate>
       <Field label="Session name" error={errors.title}>
-        <input value={values.title} onChange={update('title')} maxLength={120} placeholder="Biology lab" />
+        <input value={values.title} onChange={update('title')} maxLength={120} placeholder="Enter class or study session name" />
       </Field>
 
       <div className="form-grid">

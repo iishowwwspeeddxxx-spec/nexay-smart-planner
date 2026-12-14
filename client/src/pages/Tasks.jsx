@@ -63,7 +63,7 @@ function TaskForm({ initial, onSubmit, onClose }) {
   return (
     <form className="stack" onSubmit={submit} noValidate>
       <Field label="Task title" error={errors.title}>
-        <input value={values.title} onChange={update('title')} maxLength={120} placeholder="Cell biology report" />
+        <input value={values.title} onChange={update('title')} maxLength={120} placeholder="Enter task or assignment title" />
       </Field>
 
       <div className="form-grid">
