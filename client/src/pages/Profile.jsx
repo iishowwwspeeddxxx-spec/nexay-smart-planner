@@ -35,8 +35,8 @@ export default function Profile({ onNavigate }) {
   function saveProfile(event) {
     event.preventDefault()
     const next = {}
-    if (name.trim().length === 0) next.name = 'Enter your name'
-    if (!grade) next.grade = 'Pick your class or grade'
+    if (name.trim().length === 0) next.name = 'Enter your name to save'
+    if (!grade) next.grade = 'Select your class'
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
@@ -101,7 +101,7 @@ export default function Profile({ onNavigate }) {
                   setErrors((current) => ({ ...current, name: '' }))
                 }}
                 maxLength={60}
-                placeholder="Your name"
+                placeholder="Enter your name"
               />
             </Field>
             <Field label="Class or grade" error={errors.grade}>
@@ -112,7 +112,7 @@ export default function Profile({ onNavigate }) {
                   setErrors((current) => ({ ...current, grade: '' }))
                 }}
               >
-                <option value="">Pick your class</option>
+                <option value="">Select your class</option>
                 {GRADE_OPTIONS.map((option) => (
                   <option key={option} value={option}>
                     {option}
@@ -128,7 +128,7 @@ export default function Profile({ onNavigate }) {
               hint="Choosing a combination updates your subject list everywhere"
             >
               <select value={COMBINATIONS[combination] ? combination : ''} onChange={chooseCombination}>
-                <option value="">Pick a combination</option>
+                <option value="">Select your stream or custom</option>
                 {Object.entries(COMBINATIONS).map(([key, item]) => (
                   <option key={key} value={key}>
                     {item.label}

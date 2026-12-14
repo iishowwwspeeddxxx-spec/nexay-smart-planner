@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DEFAULT_SETTINGS, isTime, loadSample, resetAll, toMinutes, updateSettings, useStore } from '../store.js'
+import { DEFAULT_SETTINGS, isTime, resetAll, toMinutes, updateSettings, useStore } from '../store.js'
 import { Field, Icon } from '../components/Ui.jsx'
 
 export default function Settings() {
@@ -38,12 +38,6 @@ export default function Settings() {
     resetAll()
     setConfirmReset(false)
     setMessage('All data was cleared. Add your first task to start again.')
-  }
-
-  function restoreSamples() {
-    loadSample()
-    setConfirmReset(false)
-    setMessage('Sample data is back')
   }
 
   const counts = `${subjects.length} subjects · ${tasks.length} tasks · ${sessions.length} sessions · ${focusLogs.length} focus logs`
@@ -113,10 +107,6 @@ export default function Settings() {
         </p>
 
         <div className="row" style={{ marginTop: 16 }}>
-          <button type="button" className="btn sage" onClick={restoreSamples}>
-            <Icon name="sparkles" size={17} />
-            Load sample data
-          </button>
           <button
             type="button"
             className="btn ghost-danger"
@@ -143,7 +133,7 @@ export default function Settings() {
               </button>
             </div>
           </div>
-        ) : null}
+                ) : null}
       </section>
 
       <section className="card">

@@ -102,195 +102,23 @@ function createId(prefix) {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
 
-/* ------------------------------- sample data ------------------------------ */
+/* ------------------------------- empty state ------------------------------ */
 
-/* Demo tasks, timetable sessions and focus logs for each stream. Every item
-   names its subject, so a stream only ever gets starter content for subjects
-   that are in its own subject list. */
-const STARTERS = {
-  PCMB: {
-    tasks: [
-      { title: 'Cell biology lab report', subject: 'Biology', type: 'assignment', in: 1, priority: 'high', minutes: 90 },
-      { title: 'Calculus problem set 4', subject: 'Mathematics', type: 'assignment', in: 0, priority: 'high', minutes: 60 },
-      { title: 'Physics numericals chapter 6', subject: 'Physics', type: 'assignment', in: 2, priority: 'high', minutes: 75 },
-      { title: 'Organic chemistry reaction sheet', subject: 'Chemistry', type: 'assignment', in: 5, priority: 'medium', minutes: 60 },
-      { title: 'English literature essay draft', subject: 'English', type: 'assignment', in: 8, priority: 'low', minutes: 90 },
-    ],
-    sessions: [
-      { title: 'Biology lecture', subject: 'Biology', kind: 'class', day: 1, start: '09:00', end: '10:30' },
-      { title: 'Physics lecture', subject: 'Physics', kind: 'class', day: 2, start: '11:00', end: '12:30' },
-      { title: 'Chemistry lab', subject: 'Chemistry', kind: 'class', day: 3, start: '09:00', end: '10:30' },
-      { title: 'Mathematics study block', subject: 'Mathematics', kind: 'study', day: 4, start: '15:00', end: '16:00' },
-      { title: 'Biology revision', subject: 'Biology', kind: 'study', day: 5, start: '13:00', end: '14:00' },
-    ],
-    logs: [
-      { subject: 'Biology', day: 0, minutes: 25 },
-      { subject: 'Mathematics', day: 0, minutes: 25 },
-      { subject: 'Physics', day: -1, minutes: 50 },
-      { subject: 'Chemistry', day: -1, minutes: 25 },
-      { subject: 'Biology', day: -2, minutes: 50 },
-      { subject: 'Mathematics', day: -3, minutes: 25 },
-      { subject: 'Physics', day: -4, minutes: 50 },
-    ],
-  },
-  PCMC: {
-    tasks: [
-      { title: 'Calculus problem set 4', subject: 'Mathematics', type: 'assignment', in: 0, priority: 'high', minutes: 60 },
-      { title: 'Java lab record', subject: 'Computer Science', type: 'assignment', in: 1, priority: 'high', minutes: 90 },
-      { title: 'Physics numericals chapter 6', subject: 'Physics', type: 'assignment', in: 2, priority: 'high', minutes: 75 },
-      { title: 'Chemistry practical viva notes', subject: 'Chemistry', type: 'assignment', in: 5, priority: 'medium', minutes: 45 },
-      { title: 'English comprehension practice', subject: 'English', type: 'assignment', in: 7, priority: 'low', minutes: 45 },
-    ],
-    sessions: [
-      { title: 'Programming lab', subject: 'Computer Science', kind: 'class', day: 1, start: '09:00', end: '10:30' },
-      { title: 'Mathematics lecture', subject: 'Mathematics', kind: 'class', day: 2, start: '11:00', end: '12:30' },
-      { title: 'Physics lecture', subject: 'Physics', kind: 'class', day: 3, start: '10:00', end: '11:30' },
-      { title: 'Chemistry lab', subject: 'Chemistry', kind: 'class', day: 4, start: '09:00', end: '10:30' },
-      { title: 'Computer science study block', subject: 'Computer Science', kind: 'study', day: 5, start: '15:00', end: '16:00' },
-    ],
-    logs: [
-      { subject: 'Mathematics', day: 0, minutes: 25 },
-      { subject: 'Computer Science', day: 0, minutes: 25 },
-      { subject: 'Physics', day: -1, minutes: 50 },
-      { subject: 'Computer Science', day: -2, minutes: 25 },
-      { subject: 'Mathematics', day: -3, minutes: 50 },
-      { subject: 'Chemistry', day: -4, minutes: 25 },
-      { subject: 'Computer Science', day: -5, minutes: 50 },
-    ],
-  },
-  Commerce: {
-    tasks: [
-      { title: 'Accountancy ledger practice', subject: 'Accountancy', type: 'assignment', in: 0, priority: 'high', minutes: 60 },
-      { title: 'Business studies case study', subject: 'Business Studies', type: 'assignment', in: 1, priority: 'high', minutes: 75 },
-      { title: 'Economics demand and supply worksheet', subject: 'Economics', type: 'assignment', in: 2, priority: 'high', minutes: 60 },
-      { title: 'Accountancy balance sheet revision', subject: 'Accountancy', type: 'assignment', in: 5, priority: 'medium', minutes: 45 },
-      { title: 'English report writing', subject: 'English', type: 'assignment', in: 7, priority: 'low', minutes: 45 },
-    ],
-    sessions: [
-      { title: 'Accountancy class', subject: 'Accountancy', kind: 'class', day: 1, start: '09:00', end: '10:30' },
-      { title: 'Business studies class', subject: 'Business Studies', kind: 'class', day: 2, start: '11:00', end: '12:30' },
-      { title: 'Economics lecture', subject: 'Economics', kind: 'class', day: 3, start: '10:00', end: '11:30' },
-      { title: 'Accountancy study block', subject: 'Accountancy', kind: 'study', day: 4, start: '15:00', end: '16:00' },
-      { title: 'Business studies revision', subject: 'Business Studies', kind: 'study', day: 5, start: '13:00', end: '14:00' },
-    ],
-    logs: [
-      { subject: 'Accountancy', day: 0, minutes: 25 },
-      { subject: 'Economics', day: 0, minutes: 25 },
-      { subject: 'Business Studies', day: -1, minutes: 50 },
-      { subject: 'Accountancy', day: -2, minutes: 50 },
-      { subject: 'English', day: -3, minutes: 25 },
-      { subject: 'Economics', day: -4, minutes: 50 },
-      { subject: 'Accountancy', day: -5, minutes: 25 },
-    ],
-  },
-  Arts: {
-    tasks: [
-      { title: 'History essay on the Cold War', subject: 'History', type: 'assignment', in: 0, priority: 'high', minutes: 90 },
-      { title: 'Political science notes on federalism', subject: 'Political Science', type: 'assignment', in: 1, priority: 'high', minutes: 60 },
-      { title: 'Geography map work', subject: 'Geography', type: 'assignment', in: 2, priority: 'high', minutes: 45 },
-      { title: 'English poetry analysis', subject: 'English', type: 'assignment', in: 5, priority: 'medium', minutes: 60 },
-      { title: 'History source questions', subject: 'History', type: 'assignment', in: 8, priority: 'low', minutes: 45 },
-    ],
-    sessions: [
-      { title: 'History seminar', subject: 'History', kind: 'class', day: 1, start: '09:00', end: '10:30' },
-      { title: 'Political science lecture', subject: 'Political Science', kind: 'class', day: 2, start: '11:00', end: '12:30' },
-      { title: 'Geography practical', subject: 'Geography', kind: 'class', day: 3, start: '10:00', end: '11:30' },
-      { title: 'History study block', subject: 'History', kind: 'study', day: 4, start: '15:00', end: '16:00' },
-      { title: 'English study block', subject: 'English', kind: 'study', day: 5, start: '13:00', end: '14:00' },
-    ],
-    logs: [
-      { subject: 'History', day: 0, minutes: 25 },
-      { subject: 'Political Science', day: 0, minutes: 25 },
-      { subject: 'Geography', day: -1, minutes: 50 },
-      { subject: 'History', day: -2, minutes: 50 },
-      { subject: 'English', day: -3, minutes: 25 },
-      { subject: 'Political Science', day: -4, minutes: 50 },
-      { subject: 'History', day: -5, minutes: 25 },
-    ],
-  },
-}
-
-/** Starter tasks, sessions and focus logs for one stream, tied to its subjects. */
-function demoItems(key, subjects, today = todayStr()) {
-  const starter = STARTERS[key]
-  if (!starter) return { tasks: [], sessions: [], focusLogs: [] }
-  const byName = new Map(subjects.map((subject) => [subject.name.toLowerCase(), subject]))
-  const idFor = (kind, index) => `demo-${key}-${kind}-${index + 1}`
-
-  const tasks = starter.tasks
-    .map((item, index) => ({
-      id: idFor('task', index),
-      title: item.title,
-      subjectId: byName.get(item.subject.toLowerCase())?.id || null,
-      type: item.type === 'exam' ? 'exam' : 'assignment',
-      dueDate: addDays(today, item.in),
-      priority: item.priority,
-      estimatedMinutes: item.minutes,
-      completed: false,
-      completedDate: null,
-      demo: true,
-      isDefaultSeed: true,
-    }))
-    .filter((task) => task.subjectId)
-
-  const sessions = starter.sessions
-    .map((item, index) => ({
-      id: idFor('ses', index),
-      title: item.title,
-      subjectId: byName.get(item.subject.toLowerCase())?.id || null,
-      kind: item.kind === 'study' ? 'study' : 'class',
-      dayOfWeek: item.day,
-      startTime: item.start,
-      endTime: item.end,
-      demo: true,
-      isDefaultSeed: true,
-    }))
-    .filter((session) => session.subjectId)
-
-  const focusLogs = starter.logs
-    .map((item, index) => ({
-      id: idFor('log', index),
-      minutes: item.minutes,
-      subjectId: byName.get(item.subject.toLowerCase())?.id || null,
-      date: addDays(today, item.day),
-      demo: true,
-      isDefaultSeed: true,
-    }))
-    .filter((log) => log.subjectId)
-
-  return { tasks, sessions, focusLogs }
-}
-
-export function sampleState() {
-  const today = todayStr()
-  const subjects = COMBINATIONS.PCMB.subjects.map((name, index) => ({
-    id: `sub-${name.toLowerCase().replace(/\s+/g, '-')}`,
-    name,
-    color: SUBJECT_COLORS[index % SUBJECT_COLORS.length],
-    targetHours: [24, 26, 30, 22, 18][index] ?? 10,
-  }))
-  const demo = demoItems('PCMB', subjects, today)
-
-  const draft = {
+/** A clean state for a first-time visitor: no profile, no subjects, no tasks,
+    no sessions, no focus minutes and no quizzes. */
+export function emptyState() {
+  return {
     version: DATA_VERSION,
     settings: { ...DEFAULT_SETTINGS },
-    profile: { name: 'Aarav Sharma', grade: 'Class 11', combination: 'PCMB', customStream: '' },
-    subjects,
-    tasks: demo.tasks,
-    sessions: demo.sessions,
-    focusLogs: demo.focusLogs,
+    profile: { ...EMPTY_PROFILE },
+    subjects: [],
+    tasks: [],
+    sessions: [],
+    focusLogs: [],
     planBlocks: [],
     quizzes: [],
     customQuestions: [],
   }
-
-  draft.planBlocks = buildPlan(draft, today).blocks.map((block, index) => ({
-    id: `plan-${index + 1}`,
-    date: today,
-    ...block,
-  }))
-
-  return draft
 }
 
 /* --------------------------- storage and state ---------------------------- */
@@ -344,8 +172,6 @@ function normalizeState(raw) {
         estimatedMinutes: clampNumber(item.estimatedMinutes, 15, 480, 45),
         completed: Boolean(item.completed),
         completedDate: isRealDate(item.completedDate) ? item.completedDate : null,
-        demo: isDemoItem(item),
-        isDefaultSeed: isSeedItem(item),
       })),
     sessions: asArray(stored.sessions)
       .filter((item) => item && typeof item.title === 'string')
@@ -357,8 +183,6 @@ function normalizeState(raw) {
         dayOfWeek: clampNumber(item.dayOfWeek, 0, 6, 1),
         startTime: isTime(item.startTime) ? item.startTime : '09:00',
         endTime: isTime(item.endTime) ? item.endTime : '10:00',
-        demo: isDemoItem(item),
-        isDefaultSeed: isSeedItem(item),
       })),
     focusLogs: asArray(stored.focusLogs)
       .filter((item) => item && Number.isFinite(Number(item.minutes)))
@@ -367,7 +191,6 @@ function normalizeState(raw) {
         minutes: Math.round(clampNumber(item.minutes, 1, 600, 25)),
         subjectId: item.subjectId ? String(item.subjectId) : null,
         date: isRealDate(item.date) ? item.date : todayStr(),
-        demo: isDemoItem(item),
       })),
     planBlocks: asArray(stored.planBlocks)
       .filter((item) => item && isTime(item.startTime) && isTime(item.endTime))
@@ -414,22 +237,12 @@ function normalizeState(raw) {
       })),
   }
 
-  // Starter content belongs to the active stream. Drop seed items that came
-  // from another stream, or whose subject is no longer in the list, so old
-  // science or commerce starters never stay behind after a stream switch.
-  const activeIds = new Set(next.subjects.map((subject) => subject.id))
+  // Earlier versions filled the app with demo tasks, sessions and focus logs.
+  // Drop them, so only the student's own data stays in storage.
+  next.tasks = next.tasks.filter((item) => !isSeedItem(item))
+  next.sessions = next.sessions.filter((item) => !isSeedItem(item))
+  next.focusLogs = next.focusLogs.filter((item) => !isSeedItem(item))
   const activeNames = new Set(next.subjects.map((subject) => subject.name.toLowerCase()))
-  const stream = next.profile.combination
-  const keepSeed = (item) => {
-    if (item.subjectId && !activeIds.has(item.subjectId)) return false
-    const origin = seedStreamOf(item)
-    if (!stream || !origin) return true
-    return origin === stream
-  }
-  const keepItem = (item) => !isSeedItem(item) || keepSeed(item)
-  next.tasks = next.tasks.filter(keepItem)
-  next.sessions = next.sessions.filter(keepItem)
-  next.focusLogs = next.focusLogs.filter(keepItem)
   next.planBlocks = next.planBlocks.filter(
     (block) => !block.subjectName || activeNames.has(block.subjectName.toLowerCase()),
   )
@@ -442,17 +255,8 @@ export function isSeedItem(item) {
   return item.isDefaultSeed === true || isDemoItem(item)
 }
 
-/** The stream key that seeded an item, taken from its demo id. */
-function seedStreamOf(item) {
-  const match = /^demo-(PCMB|PCMC|Commerce|Arts)-/.exec(String(item.id || ''))
-  if (match) return match[1]
-  // Old sample ids (task-1, ses-1, log-1) came from the PCMB sample.
-  if (/^(task|ses|log)-\d+$/.test(String(item.id || ''))) return 'PCMB'
-  return null
-}
-
-/** Deadlines the student can see: manual tasks, plus seed tasks for the
-    active subjects only. */
+/** Deadlines the student can see: tasks with no subject, plus tasks that
+    belong to one of the active subjects. */
 export function visibleTasks(tasks, subjects) {
   const activeIds = new Set(subjects.map((subject) => subject.id))
   return tasks.filter((task) => !task.subjectId || activeIds.has(task.subjectId))
@@ -484,7 +288,7 @@ function writeStorage(next) {
   }
 }
 
-/* Load saved data first. The default sample is used only when this browser
+/* Load saved data first. A clean empty state is used only when this browser
    has no saved data yet, so a reload never replaces the student's own data. */
 let state = (() => {
   let hasSavedData = false
@@ -501,10 +305,10 @@ let state = (() => {
     return stored
   }
 
-  const seeded = sampleState()
+  const blank = emptyState()
   // Keep unreadable saved data in place instead of overwriting it.
-  if (!hasSavedData) writeStorage(seeded)
-  return seeded
+  if (!hasSavedData) writeStorage(blank)
+  return blank
 })()
 
 const listeners = new Set()
@@ -644,23 +448,16 @@ export function applyCombination(key) {
   const withoutSeed = (items) => items.filter((item) => !isSeedItem(item))
   const clearMissingSubject = (item) =>
     item.subjectId && !activeIds.has(item.subjectId) ? { ...item, subjectId: null } : item
-
-  const demo = demoItems(key, subjects)
-  const demoTaskIds = new Set(demo.tasks.map((task) => task.id))
-  const removedTaskIds = state.tasks.filter((task) => isSeedItem(task)).map((task) => task.id)
   const subjectNames = new Set(subjects.map((subject) => subject.name.toLowerCase()))
 
   commit({
     ...state,
     subjects,
-    tasks: [...withoutSeed(state.tasks).map(clearMissingSubject), ...demo.tasks],
-    sessions: [...withoutSeed(state.sessions).map(clearMissingSubject), ...demo.sessions],
-    focusLogs: [...withoutSeed(state.focusLogs).map(clearMissingSubject), ...demo.focusLogs],
+    tasks: withoutSeed(state.tasks).map(clearMissingSubject),
+    sessions: withoutSeed(state.sessions).map(clearMissingSubject),
+    focusLogs: withoutSeed(state.focusLogs).map(clearMissingSubject),
     planBlocks: state.planBlocks.filter(
-      (block) =>
-        !removedTaskIds.includes(block.taskId) &&
-        !demoTaskIds.has(block.taskId) &&
-        (!block.subjectName || subjectNames.has(block.subjectName.toLowerCase())),
+      (block) => !block.subjectName || subjectNames.has(block.subjectName.toLowerCase()),
     ),
     profile: { ...state.profile, combination: key },
   })
@@ -776,22 +573,7 @@ export function clearPlan(date) {
 }
 
 export function resetAll() {
-  commit({
-    version: DATA_VERSION,
-    settings: { ...DEFAULT_SETTINGS },
-    profile: { ...EMPTY_PROFILE },
-    subjects: [],
-    tasks: [],
-    sessions: [],
-    focusLogs: [],
-    planBlocks: [],
-    quizzes: [],
-    customQuestions: [],
-  })
-}
-
-export function loadSample() {
-  commit(sampleState())
+  commit(emptyState())
 }
 
 /* ---------------------------------- planning ------------------------------- */

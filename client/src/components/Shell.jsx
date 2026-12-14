@@ -119,7 +119,8 @@ export default function Shell() {
             </div>
             {visibleAlerts.length === 0 ? (
               <p className="small muted">
-                No upcoming deadlines yet — add one in Deadlines or Planner
+                No upcoming deadlines or sessions yet. Add your schedule or deadlines to get smart
+                reminders.
               </p>
             ) : (
             <div className="alert-banner-list">

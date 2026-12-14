@@ -170,8 +170,12 @@ export default function Tasks() {
 
         {visible.length === 0 ? (
           <Empty
-            title={filter === 'done' ? 'No completed tasks yet' : 'Nothing here'}
-            text={filter === 'done' ? 'Tick a task when you finish it' : 'Add an assignment or exam to plan ahead'}
+            title={filter === 'done' ? 'No completed tasks yet' : 'No deadlines yet'}
+            text={
+              filter === 'done'
+                ? 'Tick a task when you finish it'
+                : 'No upcoming deadlines or sessions yet. Add your schedule or deadlines to get smart reminders.'
+            }
             action={
               filter !== 'done' ? (
                 <button type="button" className="btn small" onClick={() => setEditing(emptyForm())}>
