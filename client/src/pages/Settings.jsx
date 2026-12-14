@@ -136,23 +136,6 @@ export default function Settings() {
                 ) : null}
       </section>
 
-      <section className="card">
-        <div className="section-title">
-          <h2>Intro animation</h2>
-          <span className="small muted">For demos</span>
-        </div>
-        <p className="small muted" style={{ marginBottom: 14 }}>
-          The app opens straight to this dashboard. Play the 3D NEXAY intro when you record a demo.
-        </p>
-        <button
-          type="button"
-          className="btn sage"
-          onClick={() => window.dispatchEvent(new Event('nexay:play-intro'))}
-        >
-          <Icon name="play" size={17} />
-          Play intro
-        </button>
-      </section>
     </div>
   )
 }
