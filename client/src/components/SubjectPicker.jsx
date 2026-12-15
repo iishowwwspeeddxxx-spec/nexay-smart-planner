@@ -70,7 +70,7 @@ export default function SubjectPicker({ label = 'Subject', value, onChange }) {
                 setError('')
               }}
               maxLength={60}
-              placeholder="e.g. Economics"
+              placeholder="Enter subject name"
               aria-label="New subject name"
               autoFocus
             />

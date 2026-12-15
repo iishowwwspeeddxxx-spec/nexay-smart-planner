@@ -38,7 +38,7 @@ function SubjectForm({ initial, onSubmit, onClose }) {
   return (
     <form className="stack" onSubmit={submit} noValidate>
       <Field label="Subject name" error={errors.name}>
-        <input value={values.name} onChange={update('name')} maxLength={60} placeholder="Chemistry" />
+        <input value={values.name} onChange={update('name')} maxLength={60} placeholder="Enter subject name" />
       </Field>
 
       <Field label="Target study hours" error={errors.targetHours} hint="How many hours you want to reach this term">

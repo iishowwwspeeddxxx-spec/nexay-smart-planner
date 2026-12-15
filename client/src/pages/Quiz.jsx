@@ -92,7 +92,7 @@ function CustomQuestionForm({ subjects, onSaved, onCancel }) {
             value={values.chapter}
             onChange={update('chapter')}
             maxLength={80}
-            placeholder="e.g. Laws of Motion"
+            placeholder="Enter chapter name"
           />
         </Field>
       </div>
@@ -102,7 +102,7 @@ function CustomQuestionForm({ subjects, onSaved, onCancel }) {
           value={values.question}
           onChange={update('question')}
           maxLength={240}
-          placeholder="What is the SI unit of force?"
+          placeholder="Enter your question"
         />
       </Field>
 
@@ -134,7 +134,7 @@ function CustomQuestionForm({ subjects, onSaved, onCancel }) {
             value={values.explanation}
             onChange={update('explanation')}
             maxLength={240}
-            placeholder="Force is mass times acceleration"
+            placeholder="Enter the answer explanation"
           />
         </Field>
       </div>
@@ -540,7 +540,7 @@ export default function Quiz() {
                       setErrors((current) => ({ ...current, chapter: '' }))
                     }}
                     maxLength={80}
-                    placeholder={subject ? 'e.g. Laws of Motion' : 'Pick a subject first'}
+                    placeholder={subject ? 'Enter chapter name' : 'Pick a subject first'}
                     disabled={!subject}
                   />
                 )}
